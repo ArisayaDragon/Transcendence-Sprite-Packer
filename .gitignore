@@ -1,0 +1,6 @@
+_TEST/*
+__pycache__/*
+**/__pycache__/*
+.TEMP/*
+outputs*/*
+tests/*
