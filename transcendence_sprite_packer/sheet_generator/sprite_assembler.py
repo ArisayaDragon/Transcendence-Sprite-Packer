@@ -294,7 +294,7 @@ class SpriteAssembler:
             scale_samples: list[int]|None = None,
             anim_mp4: bool = True,
             anim_gif: bool = True
-            ) -> list[asyncio.Task]:
+            ) -> dict[str, asyncio.Task]:
         '''
         This function is designed to make sprite sheets and various supplementary material.
         It returns a list of coroutines for any potentially pending async tasks.

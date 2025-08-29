@@ -86,11 +86,26 @@ class SpriteAssemblerOrchestrator:
                 if assembler.check_pending():
                     running.append(assembler)
             print(f'Current status:\n\tPending: {len(pending)}\n\tRunning: {len(running)}/{self.max_concurrency}\n\tCompleted: {len(self.assemblers) - len(pending) - len(running)}')
-        while make_sprite_tasks:
-            make_sprite_tasks = [task for task in make_sprite_tasks if not task.done()]
-            print(f'This text should only run once. Remaining sprite tasks: {len(make_sprite_tasks)}')
-            if make_sprite_tasks:
+        make_sprite_subtasks: list[asyncio.Task] = []
+        print(f'Remaining sprite tasks: {len(make_sprite_tasks)} - Remaining sprite subtasks: {len(make_sprite_subtasks)}')
+        while make_sprite_tasks or make_sprite_subtasks:
+            next_remaining_tasks: list[asyncio.Task] = []
+            for task in make_sprite_tasks:
+                if task.done():
+                    result = task.result()
+                    if isinstance(result, dict):
+                        result_tasks = [result[k] for k in result]
+                        make_sprite_subtasks.extend(result_tasks) #grab all the subtasks
+                    else:
+                        print(f'Something went wrong: got a non-list result in make_sprite_tasks: {result}')
+                else:
+                    next_remaining_tasks.append(task)
+            make_sprite_tasks = next_remaining_tasks
+            make_sprite_subtasks = [task for task in make_sprite_subtasks if not task.done()]
+            print(f'Remaining sprite tasks: {len(make_sprite_tasks)} - Remaining sprite subtasks: {len(make_sprite_subtasks)}')
+            if make_sprite_tasks or make_sprite_subtasks:
                 await asyncio.sleep(1)
+        print(f'This text should only run once: Remaining sprite tasks: {len(make_sprite_tasks) + len(make_sprite_subtasks)}')
         if cleanup_temp_dirs:
             shutil.rmtree(self.temp_dir)
         print(f'===Run completed===\n!!!Report any subsequent sprite worker output after this message as a bug!!!')

@@ -86,13 +86,26 @@ def worker_build_classic_sheet(res_files: list[str], facing_dims: Coord, sprite_
             stx = x * sxi
             sty = y * syi
             canvas[sty:sty + y, stx:stx + x, :] = im
-    imageio.imwrite(out_file, canvas)
+    imwrite_all_formats(out_file, canvas)
+
+def imwrite_all_formats(out_file, canvas, png=True, jpg=True, bmp_mask=True):
+    #save png
+    if png:
+        imageio.imwrite(out_file, canvas)
+    #save jpg
+    if jpg:
+        imageio.imwrite(out_file.replace('.png','.jpg'), canvas[:,:,:3], quality=97)
+    #save alpha bmp
+    if bmp_mask:
+        imageio.imwrite(out_file.replace('.png','-mask.bmp'), canvas[:,:,3])
 
 def worker_gen_hero_im(im_src: str, im_out: str):
     import subprocess as sp
     #cmd = f'magick {im_src} -resize 320x320 {im_out}'
     cmd = ['magick', im_src, '-resize', '320x320', im_out]
     sp.call(cmd)#, shell=True)
+    im = imageio.imread(im_out, pilmode='RGBA')
+    imwrite_all_formats(out_file=im_out, canvas=im, png=False)
 
 def worker_build_packed_sheet(crop_files: list[str], crop_pos: list[CropCoords], out_file: str):
     #figure out the canvas size
