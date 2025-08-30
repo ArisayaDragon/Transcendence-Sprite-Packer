@@ -14,7 +14,15 @@
    limitations under the License. 
 '''
 import os
+import shutil
 
 def get_immediate_files_by_ext(path: str, ext: str):
     for r, _, fs in os.walk(path):
         return [f for f in fs if f.lower().endswith(ext.lower())]
+
+def clean_dir(path: str):
+    for r, ds, fs in os.walk(path):
+        for d in ds:
+            shutil.rmtree(os.path.join(r, d))
+        for f in fs:
+            os.remove(os.path.join(r, f))

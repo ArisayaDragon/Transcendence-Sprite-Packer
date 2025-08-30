@@ -20,6 +20,7 @@ from multiprocessing.pool import Pool
 from transcendence_sprite_packer.sheet_generator.sprite_assembler import SpriteAssembler
 from transcendence_sprite_packer.config.exr_config import EXRConfig, DEFAULT_EXR_CONFIG
 from transcendence_sprite_packer.config.assembly_data import parse_row
+from transcendence_sprite_packer.utils.fs import clean_dir
 
 class SpriteAssemblerOrchestrator:
     def __init__(
@@ -94,7 +95,7 @@ class SpriteAssemblerOrchestrator:
                 if task.done():
                     result = task.result()
                     if isinstance(result, dict):
-                        result_tasks = [result[k] for k in result]
+                        result_tasks = [e for e in [result[k] for k in result] if not e is None]
                         make_sprite_subtasks.extend(result_tasks) #grab all the subtasks
                     else:
                         print(f'Something went wrong: got a non-list result in make_sprite_tasks: {result}')
@@ -107,5 +108,5 @@ class SpriteAssemblerOrchestrator:
                 await asyncio.sleep(1)
         print(f'This text should only run once: Remaining sprite tasks: {len(make_sprite_tasks) + len(make_sprite_subtasks)}')
         if cleanup_temp_dirs:
-            shutil.rmtree(self.temp_dir)
+            clean_dir(self.temp_dir)
         print(f'===Run completed===\n!!!Report any subsequent sprite worker output after this message as a bug!!!')
