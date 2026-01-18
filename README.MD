@@ -94,14 +94,18 @@ my_ship_4|200mr
 
 ## Contribution Guidelines
 
+* This is a legacy codebase
+  * Please update old out-of-compliance code when editing sections.
+  * 
 * Coding style should generally adhere to PEP 8.
   * Chars per line up to 120 is fine.
-  * Defining class methods with `def my_class_method(self,` and then aligning the next arguments to 2 indent levels in is acceptable for this codebase, provided that ALL other methods in the function are defined this way.
+  * Defining class methods with `def my_class_method(self,` and then aligning the next arguments to 2 indent levels in is acceptable for this codebase, provided that ALL other methods in the class are defined this way. Otherwise just device `self` on the next line, 2 indent levels in.
+    * Do not intend to the opening parenthesis. This can create non-standard sized indents which some editors have problems with.
   * Please use python 3.10+ type hints.
     * Do not use the older style (pre-3.9) type hints (ex `var: Union[str, None]` should instead be `var: str|None`)
     * If you declare an empty list/dict/set in a function it is encouraged to provide a type hint for it so that syntax highlighting works correctly
   * Don't leave commented-out/unused code.
-  * Do not auto-lint the entire codebase unless you are submitting a PR that is **only** composed of a single commit containing the auto-linting.
+  * Do not auto-lint the entire codebase.
 * Please maintain a test coverage of 80% or highter.
   * To run the unit tests, please execute `run_test.sh` (Linux, OSX) or `run_tests.bat` (Windows)
   * Please ask for help in the discord with your unit tests if you are not sure how to do them rather than trying to get a PR merged without tests.
