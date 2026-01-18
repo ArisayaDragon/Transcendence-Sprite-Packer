@@ -88,7 +88,7 @@ def worker_build_classic_sheet(res_files: list[str], facing_dims: Coord, sprite_
             canvas[sty:sty + y, stx:stx + x, :] = im
     imwrite_all_formats(out_file, canvas)
 
-def imwrite_all_formats(out_file, canvas, png=True, jpg=True, bmp_mask=True):
+def imwrite_all_formats(out_file, canvas: numpy.ndarray, png=True, jpg=True, png_mask=True, bmp_mask=False):
     #save png
     if png:
         imageio.imwrite(out_file, canvas)
@@ -98,6 +98,12 @@ def imwrite_all_formats(out_file, canvas, png=True, jpg=True, bmp_mask=True):
     #save alpha bmp
     if bmp_mask:
         imageio.imwrite(out_file.replace('.png','-mask.bmp'), canvas[:,:,3])
+    #save alpha png
+    if png_mask:
+        canvas[:,:,0] = canvas[:,:,3]
+        canvas[:,:,1] = canvas[:,:,3]
+        canvas[:,:,2] = canvas[:,:,3]
+        imageio.imwrite(out_file.replace('.png','-mask.png'), canvas)
 
 def worker_gen_hero_im(im_src: str, im_out: str):
     import subprocess as sp

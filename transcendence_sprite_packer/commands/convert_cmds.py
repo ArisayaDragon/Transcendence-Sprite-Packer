@@ -109,7 +109,7 @@ def make_autosize(loc, name, tile_x, tile_y):
 CMD_JPG = '''magick -size %s xc:black %s.png -composite -quality 100 %s.jpg'''
 CMD_PNG = '''magick %s.png -background black -alpha remove -alpha off PNG24:%s_srgb.png'''
 
-CMD_MASK_BMP = '''magick %s.png -channel A -separate %s_mask.bmp'''
+CMD_MASK_BMP = '''magick %s.png -channel A -separate -colorspace Gray -colors 256 -compress None -type Palette BMP3:%s_mask.bmp'''
 CMD_MASK_PNG = '''magick %s.png -channel A -separate PNG24:%s_mask.png'''
 
 def parse_loc(loc):
