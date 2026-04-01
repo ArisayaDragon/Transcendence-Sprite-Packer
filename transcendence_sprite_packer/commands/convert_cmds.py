@@ -45,16 +45,16 @@ def make_gif(res, in_dir, out_path):
 
 
 CMD_MAKE = '''magick \
-    \( 0*1.png +append \) \
-    \( 0*2.png +append \) \
-    \( 0*3.png +append \) \
-    \( 0*4.png +append \) \
-    \( 0*5.png +append \) \
-    \( 0*6.png +append \) \
-    \( 0*7.png +append \) \
-    \( 0*8.png +append \) \
-    \( 0*9.png +append \) \
-    \( 0*0.png +append \) \
+    \\( 0*1.png +append \\) \
+    \\( 0*2.png +append \\) \
+    \\( 0*3.png +append \\) \
+    \\( 0*4.png +append \\) \
+    \\( 0*5.png +append \\) \
+    \\( 0*6.png +append \\) \
+    \\( 0*7.png +append \\) \
+    \\( 0*8.png +append \\) \
+    \\( 0*9.png +append \\) \
+    \\( 0*0.png +append \\) \
     -append -filter Mitchell -resize %s PNG32:"%s.png"'''
 def get_facings(in_dir):
     return [f for f in os.listdir(in_dir) if '.png' in f]
@@ -83,7 +83,7 @@ def guess_dims(facings):
 CMD_MAKE_CUST = '''magick \
     %s \
     -append -filter Mitchell -resize %s PNG32:"%s.png"'''
-CMD_MAKE_ROW = '''\( %s +append \)'''
+CMD_MAKE_ROW = '''\\( %s +append \\)'''
 def make_rows_for_facings(facings, x, y):
     #number of rows is value in x
     #number of images in row is y

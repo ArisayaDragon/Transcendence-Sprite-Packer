@@ -150,7 +150,20 @@ class SpriteAssembler:
 
     async def _generate_classic_sheet(self):
         res_files = get_immediate_files_by_ext(self.im_res_dir, '.png')
+        if res_files is None:
+            self._log('classic sprite sheet skipped: no files found')
+            return
         dims = Coord(self.config.x, self.config.y)
+        num_frames = self.config.num_facings
+        #skip cases where we do not need to do anything
+        if num_frames <= 0 or num_frames == len(res_files):
+            pass
+        elif len(res_files) % num_frames:
+            #cannot divide evenly into this
+            self._log(f'classic sprite sheet skipped: cannot split {len(res_files)} sprites evenly into the requested {num_frames} facings')
+        else:
+            reduction_factor = len(res_files) / num_frames
+            res_files = [res_files[i] for i in range(len(res_files)) if not i % reduction_factor]
         pos_dims = get_classic_dims(len(res_files))
         #self._log(f'pos_dims is {type(pos_dims)} with val {pos_dims} for {len(res_files)} files')
         res = self.pool.apply_async(worker_build_classic_sheet, [[os.path.join(self.im_res_dir, f) for f in res_files], dims, pos_dims, self.im_out_pfx + '.png'])

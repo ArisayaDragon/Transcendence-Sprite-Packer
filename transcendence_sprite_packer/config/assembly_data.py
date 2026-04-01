@@ -34,7 +34,8 @@ class RowEntry(object):
             units:str|None=None,
             est:float|None=None,
             radial:bool=False,
-            locked:bool=False):
+            locked:bool=False,
+            num_facings:int=-1):
         self.locked = locked
         self.radial = radial
         self.f_in = f_in
@@ -54,6 +55,7 @@ class RowEntry(object):
         self.est = est
         self.xo = self.x
         self.yo = self.y
+        self.num_facings = num_facings
         self.recompute_x_y(est)
     def recompute_x_y(self, ratio: float):
         '''recomputes the target x and y dims based on the actual size of the sprite vs its image canvas (ratio=sprite/canvas), unless it is locked.'''
@@ -71,17 +73,33 @@ class RowEntry(object):
 def parse_row(row: str, row_num: int=-1) -> RowEntry|None:
     row = row.strip()
     locked = False
+
+    #   Skip empty lines
+
     if not row: return None
+
+    #   Skip everything after a comment symbol
+
     if row[0] == '#': return None
     row = row.split('#')[0].strip()
+
+    #   Handle rename command, if supplied
+    #   ex: original_dir|100m>sprite_name
+
     if '>' in row:
         row, f_out = row.split('>')
     else:
         f_out = ''
+
+    #   Handle mandatory name deliminter
+
     try:
         f_in, dims = row.split('|')
     except:
         raise ParseException(f'Parse error in row {row_num}: "{row}"\n\tDid not contain one "|" separator splitting the sprite source directory and required size data. Ex: My_Ship|100m for a 100m long ship.')
+    
+    #   Handle scaling unit
+
     if 'p' in dims:
         dims, est = dims.split('p')
         units = 'p'
@@ -91,11 +109,28 @@ def parse_row(row: str, row_num: int=-1) -> RowEntry|None:
     else:
         units = 'p'
         est = ''
+
+    #   Handle radial scaling
+
     if 'r' in dims:
         radial = True
         dims, _ = dims.split('r')
     else:
         radial = False
+    
+    #   Handle facing limitation
+
+    num_facings = -1
+    if '%' in est:
+        est, facings = est.split('%')
+        if facings:
+            try:
+                num_facings = int(facings)
+            except:
+                raise ParseException(f'Parse error in row {row_num}: "{row}"\n\t"Facings" (number of facings to reduce to) field specified as "{facings}" could not be prased. This should normally be empty (Ex: My_Ship|100m) so it can be auto-computed from the number of rendered facings, or specified via: My_Ship|100m%120 for a ship that uses 120 facings out of a larger number of rendered facings.')
+
+    #   Handle manual estimate override (for cases where a ship has sticking out bits that aren't meant to be considered)
+
     if '*' in est:
         _, est = est.split('*')
     else:
@@ -104,6 +139,9 @@ def parse_row(row: str, row_num: int=-1) -> RowEntry|None:
         est = float(est) if est else 1.0
     except:
         raise ParseException(f'Parse error in row {row_num}: "{row}"\n\t"Est" (Estimated Ratio) field specified as "{est}" could not be parsed. This should normally be empty (Ex: My_Ship|100m) so it can be auto-computed from the source images, or specified via: My_Ship|100m*0.9 for a ship that uses 90% (0.9) of the width of the source renders.')
+    
+    #   Handle sprite dimensions
+
     if ',' in dims:
         try:
             x, y = dims.split(',')
@@ -130,4 +168,7 @@ def parse_row(row: str, row_num: int=-1) -> RowEntry|None:
         raise ParseException(f'Parse error in row {row_num}: "{row}"\n\ty dimension "{y}" could not be parsed to a natural number (whole nubmer > 0)')
     if x != y and units != 'p':
         raise ParseException(f'Parse error in row {row_num}: "{row}"\n\tWhen a non-square image is specified, the output size must be specified in pixels "p" not meters "m"')
-    return RowEntry(f_in,x,y,f_out,units,est,radial,locked)
+
+    #   Return final row data
+
+    return RowEntry(f_in,x,y,f_out,units,est,radial,locked,num_facings)
